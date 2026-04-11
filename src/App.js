@@ -3,45 +3,58 @@ import { getHabits, addHabit, deleteHabit } from "./api";
 
 function App() {
   const [habits, setHabits] = useState([]);
-  const [name, setName] = useState("");
+  const [title, setTitle] = useState("");
 
   const fetchHabits = async () => {
-    const res = await getHabits();
-    setHabits(res.data);
+    try {
+      const res = await getHabits();
+      setHabits(Object.values(res.data));
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleAddHabit = async () => {
+    if (!title) return;
+
+    try {
+      await addHabit(title);
+      setTitle("");
+      fetchHabits();
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleDeleteHabit = async (id) => {
+    try {
+      await deleteHabit(id);
+      fetchHabits();
+    } catch (err) {
+      console.error(err);
+    }
   };
 
   useEffect(() => {
     fetchHabits();
   }, []);
 
-  const handleAdd = async () => {
-    if (!name) return;
-    await addHabit(name);
-    setName("");
-    fetchHabits();
-  };
-
-  const handleDelete = async (id) => {
-    await deleteHabit(id);
-    fetchHabits();
-  };
-
   return (
-    <div style={{ padding: 20 }}>
-      <h2>Habit Tracker</h2>
+    <div style={{ padding: "20px" }}>
+      <h1>Habit Tracker</h1>
 
       <input
-        value={name}
-        onChange={(e) => setName(e.target.value)}
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
         placeholder="Enter habit"
       />
-      <button onClick={handleAdd}>Add</button>
+      <button onClick={handleAddHabit}>Add</button>
 
       <ul>
         {habits.map((h) => (
           <li key={h.id}>
-            {h.name} - {h.count}
-            <button onClick={() => handleDelete(h.id)}>Delete</button>
+            {h.title}
+            <button onClick={() => handleDeleteHabit(h.id)}>Delete</button>
           </li>
         ))}
       </ul>
