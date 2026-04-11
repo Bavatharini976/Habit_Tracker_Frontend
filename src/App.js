@@ -7,8 +7,8 @@ function App() {
 
   const fetchHabits = async () => {
     try {
-      const res = await getHabits();
-      setHabits(Object.values(res.data));
+      const data = await getHabits();
+setHabits(Object.values(data));
     } catch (err) {
       console.error(err);
     }
